@@ -26,3 +26,6 @@ The same website adapts automatically to portrait phones, tablets and larger scr
 - For a new category copy an existing fixed-price category and change its ID, name, short mobile label, mark and services.
 - Change colours in the Print studio theme section of style.css. The layout is in index.html, interaction in app.js and calculation in billing.js.
 - Open index.html in a browser to preview. With Node installed run `node test.cjs` from this folder. Test adding a service, changing its quantity, and clearing the bill. Commit your changes to GitHub. Keep the previous commit available for rollback.
+
+## Live document pricing
+Each new original gets a separate line. The next-copy charge is the difference between two consecutive totals. The first four additions are ₹3, ₹2, ₹1 and ₹2. The minus button removes a line at zero. The chart and bill share the same cart. Edit billing.js for calculation rules and the Live service controls section of style.css for the document buttons.

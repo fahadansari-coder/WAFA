@@ -464,3 +464,31 @@ to{opacity:1;transform:translateY(0)}
 @media(max-width:365px){.filter{font-size:11px}.swatches{display:none}.hero-text{max-width:100%}.browse-button{flex-basis:72px}.browse-button span{display:none}}
 @media(min-width:901px){.filters{flex-wrap:wrap}.catalog:has(>.service-card:only-child){grid-template-columns:1fr}}
 }
+
+/* Live service controls */
+.product{border-top:1px solid var(--line);overflow:clip;display:flow-root}
+.product .service-row{border:0;padding:16px 0}
+.linehead,.summary,.actions,.newdoc{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.linehead{padding:16px 0 8px}
+.linehead small{white-space:nowrap;color:var(--muted)}
+.rates{color:var(--muted);font-size:13px;line-height:1.7;margin:2px 0 12px;text-wrap:balance}
+.order{padding:13px;margin:0 0 10px;border-radius:17px;background:var(--soft);font-variant-numeric:tabular-nums}
+.summary{font-size:14px;font-weight:600;margin-bottom:9px}
+.summary b{font-size:22px;line-height:1.2;letter-spacing:-.04em}
+.actions button,.newdoc{font-weight:650;font-size:15px;min-height:46px;border-radius:13px;border:0;background:var(--surface);color:var(--ink);transition:transform .16s var(--motion),background .22s}
+.actions button:first-child{width:48px;font-size:22px}
+.actions .more{flex:1;background:#2358d9;color:white;box-shadow:0 3px 8px #174ac41c}
+.newdoc{width:100%;padding:10px 14px;margin:0 0 16px;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 23%,transparent)}
+.newdoc:only-child{margin-top:8px}
+.actions button:active,.newdoc:active{transform:scale(.965)}
+.order small,.next-cost{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+.next-cost{color:var(--accent);font-weight:650}
+[data-new-original]{color:var(--accent);font-size:14px;padding:10px 0}
+.product button:focus-visible{outline-offset:-3px}
+.product .row-detail{font-size:13px}
+.card-head p{display:none}
+.card-head h3{font-size:21px;letter-spacing:-.04em}
+.service-card{border-radius:24px}
+:root[data-theme=dark]{--bg:#0c1017;--surface:#171e29;--soft:#222d3e;--line:#303b4d;--muted:#bac6d8;--accent:#a7c7ff}
+@media(hover:hover){.actions .more:hover{background:#1546b9}.newdoc:hover{background:color-mix(in srgb,var(--accent) 17%,var(--surface))}}
+@media print{.next-cost,[data-new-original]{display:none!important}}

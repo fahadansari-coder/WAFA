@@ -48,6 +48,51 @@ const maxQty=999999;
 function renderFilters(){
   $("filters").innerHTML=[{id:"all",name:"All services"},...config.categories].map(c=>`<button class="filter ${state.category===c.id?"active":""}" type="button" data-category="${c.id}" aria-label="${escapeHTML(c.name)}" aria-pressed="${state.category===c.id}"><span class="long-label">${escapeHTML(c.name)}</span><span class="short-label">${escapeHTML(c.short||c.name)}</span></button>`).join("");
 }
+function ordinal(n) {
+  return n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10] || "th"));
+}
+function nextLabel(s,n) {
+  if (n>=maxQty) return "Limit reached";
+  return ordinal(n+1)+" "+s.unit+" +"+money(nextCharge(s,n));
+}
+function controls(s) {
+  const lines=state.cart.filter(l=>l.service===s.id);
+  const first=money(priceFor(s,1));
+  const title='<div class="row-name">'+escapeHTML(s.name)+'</div>';
+  const detail=s.detail?'<div class="row-detail">'+escapeHTML(s.detail)+'</div>':"";
+  const button='<button class="add" data-add="'+s.id+'" aria-label="Add '+escapeHTML(s.name)+' for '+first+'">+</button>';
+  if(!s.tiers && !lines.length) return '<div class="service-row"><div class="row-text">'+title+detail+'</div><div class="price">'+first+'<small>per '+s.unit+'</small></div>'+button+'</div>';
+  const heading='<div class="linehead"><div>'+title+detail+'</div>'+(s.tiers?'':'<small>'+first+' / '+s.unit+'</small>')+'</div>';
+  const rates=s.tiers?'<div class="rates">1 copy '+first+' · 2 copies '+money(priceFor(s,2))+' total · 3+ '+money(s.bulk)+' each</div>':'';
+  const rows=lines.map(l=>{
+    const name=s.tiers?'Document '+l.doc:escapeHTML(s.name);
+    const count=l.qty+' '+(l.qty===1?s.unit:s.unit==='copy'?'copies':s.unit+'s');
+    return `<div class="order" data-order="${l.id}">
+      <div class="summary"><span>${s.tiers?name+' · ':''}${count}</span><b>${money(priceFor(s,l.qty))}</b></div>
+      <div class="actions"><button data-minus="${l.id}" aria-label="Subtract one from ${name}">−</button>
+      <button class="more" data-plus="${l.id}" aria-label="${name}, ${nextLabel(s,l.qty)}" ${l.qty>=maxQty?'disabled':''}>${nextLabel(s,l.qty)}</button></div>
+      ${s.tiers&&l.qty===2?'<small>At 3 copies, all three cost '+money(s.bulk)+' each.</small>':''}</div>`;
+  }).join("");
+  return heading+rates+rows+(s.tiers?`<button class="newdoc" data-original="${s.id}"><span>＋ ${lines.length?'Add '+ordinal(nextDocument(s.id))+' document':'Add first copy'}</span><b>+${first}</b></button>`:'');
+}
+function nextDocument(id){
+  return state.cart.reduce((n,l)=>l.service===id?Math.max(n,l.doc+1):n,1);
+}
+function syncCatalog(){
+  document.querySelectorAll("[data-service]").forEach(el=>{
+    const html=controls(services.get(el.dataset.service));
+    if(el._last===html)return;
+    el._last=html;
+    const before=el.offsetHeight;
+    const old=el.querySelectorAll(".order").length;
+    el.innerHTML=html;
+    const after=el.offsetHeight;
+    if(!el.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(before!==after)el.animate([{height:before+"px"},{height:after+"px"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+    if(el.querySelectorAll(".order").length>old)el.querySelector(".order:last-of-type")?.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:270});
+  });
+}
+
 function renderCatalog(){
   const query=normalize(state.query);
   let visible=0;
@@ -57,8 +102,7 @@ function renderCatalog(){
     visible+=list.length;
     return `<article class="service-card" style="animation-delay:${Math.min(i,4)*35}ms">
       <div class="card-head"><div data-icon="${c.id}" class="cat-icon ${c.color}" aria-hidden="true">${c.mark}</div><div><h3>${escapeHTML(c.name)}</h3><p>${escapeHTML(c.sub)}</p></div></div>
-      ${list.map(s=>`<div class="service-row"><div class="row-text"><div class="row-name">${escapeHTML(s.name)}</div>${s.detail?`<div class="row-detail">${escapeHTML(s.detail)}</div>`:""}</div><div class="price">${money(priceFor(s,1))}<small>${s.tiers?"1 copy":"per "+s.unit}</small></div><button class="add" data-add="${s.id}" aria-label="Add ${escapeHTML(s.name)}" title="Add to calculator" type="button">+</button></div>
-      ${s.tiers?`<div class="tiers"><div class="tier"><b>${money(s.tiers[0][1])}</b><small>1 copy</small></div><div class="tier"><b>${money(s.tiers[1][1])}</b><small>2 copies total</small></div><div class="tier"><b>${money(s.bulk)}</b><small>3+ · per copy</small></div></div>`:""}`).join("")}
+      ${list.map(s=>`<section class="product" data-service="${s.id}">${controls(s)}</section>`).join("")}
       ${c.id==="xerox"?'<p class="card-note">Single-sided discounts apply to copies of the same original.</p>':c.discount?'<p class="card-note">Bulk discounts may be available. Ask at the counter.</p>':""}
       </article>`;
   }).join("");
@@ -69,14 +113,16 @@ function addService(id,newOriginal=false){
   if(!services.has(id))return;
   const existing=!newOriginal&&[...state.cart].reverse().find(x=>x.service===id);
   if(existing)existing.qty=Math.min(maxQty,existing.qty+1);
-  else state.cart.push({id:nextId++,service:id,qty:1});
+  else state.cart.push({id:nextId++,service:id,qty:1,doc:nextDocument(id)});
   renderCart();
-  const last = existing || state.cart[state.cart.length-1];
-  showToast(services.get(id).name+" × "+last.qty+" · "+money(priceFor(services.get(id),last.qty)));
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    $(mobile.matches?"dock-total":"total").animate([{transform:"translateY(3px)",opacity:.55},{transform:"none",opacity:1}],{duration:240});
+  if(sheetOpen) $("cart").scrollTop=$("cart").scrollHeight;
 }
 function renderTotals(){
+  syncCatalog();
+  for(const line of state.cart){
+    const el=$("next-"+line.id);
+    if(el)el.textContent=nextLabel(services.get(line.service),line.qty);
+  }
   const subtotal=state.cart.reduce((n,line)=>n+priceFor(services.get(line.service),line.qty),0);
   state.discount=Math.max(0,Math.min(subtotal,Math.round(Number(state.discount)||0)));
   $("discount").max=subtotal;
@@ -87,7 +133,12 @@ function renderTotals(){
   $("bill-count").textContent=quantity;
   $("calc-count").textContent=countLabel;
   $("dock-count").textContent=countLabel;
-  $("dock-total").textContent=money(subtotal-state.discount);
+  const amount=money(subtotal-state.discount);
+  const dock=$("dock-total");
+  if(dock.textContent!==amount && dock.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    for(const el of [dock,$("total")]) el.animate([{opacity:.5,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:200});
+  }
+  dock.textContent=amount;
   $("discount").parentElement.dataset.printDiscount=money(state.discount);
   $("discount-note").textContent=state.discount?"Discount applied: "+money(state.discount)+". Shop approval required.":"Apply only if approved by the shop.";
   $("print").disabled=!state.cart.length;
@@ -95,21 +146,36 @@ function renderTotals(){
 }
 function renderCart(){
   $("cart").innerHTML=state.cart.length?state.cart.map(line=>{
-    const s=services.get(line.service); const original=s.tiers?state.cart.filter(l=>l.service===line.service).findIndex(l=>l.id===line.id)+1:0;
+    const s=services.get(line.service); const original=s.tiers?line.doc:0;
     return `<div class="cart-item" data-line="${line.id}">
-      <div class="item-top"><div><small>${escapeHTML(s.category)}${original?" · Original "+original:""}</small><strong>${escapeHTML(s.name)}</strong></div><button type="button" class="remove" data-remove="${line.id}" aria-label="Remove ${escapeHTML(s.name)}">×</button></div>
+      <div class="item-top"><div><small>${escapeHTML(s.category)}${original?" · Document "+original:""}</small><strong>${escapeHTML(s.name)}</strong></div><button type="button" class="remove" data-remove="${line.id}" aria-label="Remove ${escapeHTML(s.name)}">×</button></div>
       <div class="item-bottom"><div class="qty"><button type="button" class="qty-btn" data-step="-1" data-id="${line.id}" aria-label="Decrease quantity">−</button><input type="number" min="1" max="${maxQty}" inputmode="numeric" step="1" data-qty="${line.id}" value="${line.qty}" aria-label="Quantity for ${escapeHTML(s.name)}"><button type="button" class="qty-btn" data-step="1" data-id="${line.id}" aria-label="Increase quantity">+</button></div><span class="line-total" id="line-total-${line.id}">${money(priceFor(s,line.qty))}</span></div>
-      ${s.tiers?`<button class="text-btn" data-new-original="${s.id}" type="button">+ Another original document</button>`:""}</div>`;
+      <div class="next-cost" id="next-${line.id}"></div>
+      ${s.tiers && original===nextDocument(s.id)-1?`<button class="text-btn" data-new-original="${s.id}" type="button">Add ${ordinal(nextDocument(s.id))} document +${money(priceFor(s,1))}</button>`:""}</div>`;
   }).join(""):'<div class="empty"><span class="empty-icon" aria-hidden="true">▤</span><strong>Your bill is empty</strong><p>Tap + beside any service to get started.</p></div>';
   renderTotals();
 }
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;state.query="";$("search").value="";renderFilters();renderCatalog();$("filters").querySelector("[data-category=\""+state.category+"\"]")?.focus({preventScroll:true})});
 $("search").addEventListener("input",e=>{state.query=e.target.value;if(state.category!=="all"){state.category="all";renderFilters()}renderCatalog()});
-$("catalog").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b){addService(b.dataset.add);b.classList.add("added");b.textContent="✓";setTimeout(()=>{b.classList.remove("added");b.textContent="+"},420)}});
+$("catalog").addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if(!button)return;
+  const {original,add,plus,minus}=button.dataset;
+  const section=button.closest(".product");
+  if(original||add)addService(original||add,!!original);
+  else {
+    const line=state.cart.find(l=>l.id===Number(plus||minus));
+    if(!line)return;
+    line.qty=Math.min(maxQty,line.qty+(plus?1:-1));
+    if(!line.qty)state.cart=state.cart.filter(l=>l!==line);
+    renderCart();
+  }
+  if(e.detail===0)(section.querySelector(plus?'[data-plus="'+plus+'"]':minus?'[data-minus="'+minus+'"]':'.newdoc')||section.querySelector("button"))?.focus({preventScroll:true});
+});
 $("cart").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.remove){state.cart=state.cart.filter(l=>l.id!==Number(b.dataset.remove));renderCart()}
-  else if(b.dataset.step){const line=state.cart.find(l=>l.id===Number(b.dataset.id));if(line){line.qty=Math.max(1,Math.min(maxQty,line.qty+Number(b.dataset.step)));const step=b.dataset.step, id=b.dataset.id;renderCart();$("cart").querySelector('[data-step="'+step+'"][data-id="'+id+'"]')?.focus({preventScroll:true})}}
+  else if(b.dataset.step){const line=state.cart.find(l=>l.id===Number(b.dataset.id));if(line){line.qty=Math.max(0,Math.min(maxQty,line.qty+Number(b.dataset.step)));if(!line.qty)state.cart=state.cart.filter(l=>l!==line);const step=b.dataset.step, id=b.dataset.id;renderCart();$("cart").querySelector('[data-step="'+step+'"][data-id="'+id+'"]')?.focus({preventScroll:true})}}
   else if(b.dataset.newOriginal)addService(b.dataset.newOriginal,true);
 });
 $("cart").addEventListener("input",e=>{

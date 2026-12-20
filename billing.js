@@ -5,3 +5,7 @@ function priceFor(service, quantity) {
   return tier ? tier[1] : quantity * service.bulk;
 }
 if (typeof module !== "undefined") module.exports = priceFor;
+
+function nextCharge(service, quantity) {
+  return priceFor(service, quantity + 1) - priceFor(service, quantity);
+}
