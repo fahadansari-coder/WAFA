@@ -7,17 +7,185 @@
 <title>WAFA — Service prices</title>
 <meta name="description" content="WAFA price list for Xerox, printouts, lamination, passport photos and custom printing. Calculate your estimated bill.">
 <link rel="stylesheet" href="style.css">
-<script defer src="prices.js"></script><script defer src="billing.js"></script><script defer src="app.js"></script>
+<script defer src="prices.js"></script><script defer src="billing.js"></script><script defer src="illustrations.js"></script><script defer src="estimate.js"></script><script defer src="app.js"></script><script defer src="tools.js"></script>
 </head>
 <body>
+<!-- First visit only. Keep this key stable across future releases. -->
+<style>
+#welcome{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(ellipse at 50% 49%,#182453,#090e24 49%,#040611 90%);color:white;overflow:hidden;isolation:isolate;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#welcome[open]{display:grid;place-items:center}
+#welcome::backdrop{background:transparent}
+html:has(#welcome[open]){overflow:hidden}
+#welcome canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#welcome .lockup{position:relative;text-align:center;animation:brandScene 1.8s both}
+#welcome .word{display:flex;justify-content:center;font:900 min(26vw,32vh,285px)/1 Arial,sans-serif;letter-spacing:-.075em;padding-right:.075em}
+#welcome .word b{display:block;animation:register .68s cubic-bezier(.15,.77,.18,1) both;animation-delay:calc(.15s + var(--n)*.06s)}
+#welcome .signature{font-size:clamp(10px,2.65vw,16px);font-weight:600;text-transform:uppercase;color:#d9e6ff;letter-spacing:.24em;margin:2.3vh 0 0;animation:ink .42s .73s both}
+#welcome .bars{display:flex;justify-content:center;gap:.2em;transform:skewX(-15deg);font-size:clamp(17px,4vw,34px);margin-bottom:2vh}
+#welcome .bars i{width:.39em;height:1.28em;background:#38e2ff;border-radius:.08em;animation:stamp .45s cubic-bezier(.17,.91,.24,1.2) both}
+#welcome .bars i+i{height:1em;background:#ff529d;animation-delay:.13s}
+#welcome .bars i:last-child{height:.72em;background:#ffcf58;animation-delay:.26s}
+#welcome button{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));border:1px solid #ffffff47;background:#101630aa;color:#fff;border-radius:28px;min-height:44px;padding:0 19px;font-size:14px}
+#welcome .track{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));width:min(32vw,176px);height:3px;background:#ffffff24;border-radius:5px;overflow:hidden}
+#welcome .track:after{content:"";display:block;height:100%;background:linear-gradient(90deg,#35e1ff,#ad87ff,#ff579e,#ffdc82);transform-origin:left;animation:progress 6.4s linear both}
+@keyframes progress{from{transform:scaleX(0)}}
+@keyframes stamp{from{opacity:0;transform:translateY(24px) scaleY(.1)}}
+@keyframes register{0%{opacity:0;transform:translateY(.35em) scale(.86);text-shadow:-.32em 0 #12dffc,.32em 0 #ff4284}45%{opacity:1;text-shadow:-.065em 0 #12dffc,.065em 0 #ff4284}100%{transform:none;text-shadow:0 0 transparent}}
+@keyframes ink{from{opacity:0;transform:translateY(13px);clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes lift{0%{transform:scale(.88)}78%{transform:scale(1)}100%{transform:scale(1.055)}}
+@media(max-height:460px){#welcome .bars{font-size:14px}#welcome .signature{font-size:10px}#welcome .track{bottom:12px}}
+#welcome .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(3.5vh,30px);pointer-events:none;animation:chapter 1.04s var(--delay) both;--u:min(1vw, .61vh, 7px);font-size:var(--u)}
+#welcome .scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 43%,var(--glow),transparent 64%);z-index:-1}
+#welcome .scene h2{font-size:min(15vw,12vh,124px);line-height:1;letter-spacing:-.065em;margin:0;color:white;text-align:center}
+#welcome .scene p{font-size:clamp(14px,min(4.3vw,3.6vh),26px);color:#e0eaff;text-align:center;margin:0 5vw;line-height:1.4;max-width:28em;text-wrap:balance}
+#welcome .art{position:relative;width:70em;height:50em;display:grid;place-items:center;perspective:900px}
+#welcome .sheet{position:absolute;width:32em;height:43em;background:linear-gradient(130deg,#fff,#d6eaff);border-radius:2em;box-shadow:0 2em 6em #0005;overflow:hidden}
+#welcome .sheet:before{content:"";position:absolute;inset:6em 4em;background:linear-gradient(#274fb3 0 0) top left/60% 4em no-repeat,repeating-linear-gradient(transparent 0 3.5em,#7596c7 3.5em 4.6em) bottom/100% 24em no-repeat}
+#welcome .copy{animation:duplicate .64s 1.75s both;--x:-12em;--rot:-13deg}
+#welcome .copy:nth-child(2){--x:12em;--rot:12deg}
+#welcome .laser{position:absolute;width:62em;height:.65em;background:white;box-shadow:0 0 3em 1em #21eaff;border-radius:1em;animation:scan .49s 1.71s both}
+#welcome .machine{position:absolute;top:12em;width:52em;height:21em;background:linear-gradient(165deg,#f5edff,#a399dd);border-radius:4em;box-shadow:0 3em 8em #0006}
+#welcome .machine:before{content:"";position:absolute;left:5em;right:5em;bottom:4em;height:5em;background:#17143b;border-radius:1em}
+#welcome .machine:after{content:"";position:absolute;right:6em;top:4em;width:2em;height:2em;background:#02ffd0;border-radius:50%;box-shadow:0 0 2em #00ffbe}
+#welcome .paper-in{position:absolute;top:0;width:34em;height:16em;background:#fff;border-radius:1.5em}
+#welcome .print{position:absolute;top:26em;width:34em;height:25em;border:2em solid white;background:radial-gradient(circle at 72% 26%,#fff195 0 12%,transparent 13%),linear-gradient(145deg,transparent 50%,#18389a 51%),linear-gradient(35deg,#ff4796 40%,transparent 41%),linear-gradient(#6241ed,#ff9968);transform-origin:top;animation:feed .58s 2.72s both}
+#welcome .idcard{position:absolute;width:51em;height:32em;border-radius:3em;background:radial-gradient(circle at 24% 38%,#6798eb 0 10%,transparent 10.4%),radial-gradient(ellipse at 24% 92%,#6798eb 0 18%,transparent 18.5%),linear-gradient(120deg,white,#c1f2ff);transform:rotate(-8deg);box-shadow:0 2em 6em #00143655}
+#welcome .idcard:after{content:"";position:absolute;inset:9em 5em 7em 23em;background:repeating-linear-gradient(#416a9b 0 1.6em,transparent 1.6em 6em)}
+#welcome .film{position:absolute;width:57em;height:38em;border:2px solid #d2fffccc;border-radius:4em;background:linear-gradient(110deg,#fff1 35%,#ffffffe6 49%,#fff1 64%) 100% 50%/330% 100%;box-shadow:inset 0 0 3em #ffffff66;animation:seal .73s 3.60s both}
+#welcome .final-scene{animation-duration:1.98s}
+#welcome .final-scene h2{font-size:min(10vw,10vh,94px)}
+#welcome .receipt{box-sizing:border-box;width:62em;background:#fff;color:#112348;border-radius:3em;padding:4em 5em;box-shadow:0 3em 9em #0004;transform:rotate(-3deg)}
+#welcome .receipt div{display:flex;justify-content:space-between;font-size:3.8em;line-height:1.85;font-weight:600;animation:lineIn .24s var(--at) both}
+#welcome .receipt div:last-child{border-top:1px dashed #adb6cb;margin-top:.35em;color:#1849da;font-size:5em;font-weight:800}
+#welcome .receipt b{font-variant-numeric:tabular-nums}
+#welcome button{z-index:4}
+@keyframes brandScene{0%{transform:scale(.8)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+@keyframes chapter{0%{opacity:0;transform:translateY(5vh) scale(.88)}15%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4vh) scale(1.05)}}
+@keyframes duplicate{0%,24%{transform:none}100%{transform:translateX(var(--x)) rotate(var(--rot))}}
+@keyframes scan{0%{opacity:0;transform:translateY(-22em)}20%,80%{opacity:1}100%{opacity:0;transform:translateY(22em)}}
+@keyframes feed{from{clip-path:inset(100% 0 0);transform:translateY(-100%)}to{clip-path:inset(0);transform:none}}
+@keyframes seal{0%{transform:translateY(-14em) rotate(10deg);opacity:0}40%{transform:rotate(-8deg);opacity:1;background-position:100% 50%}100%{transform:rotate(-8deg);background-position:0 50%}}
+@keyframes lineIn{from{opacity:0;transform:translateX(-9%)}}
+</style>
+<dialog id="welcome" aria-label="Welcome to WAFA">
+ <canvas aria-hidden="true"></canvas>
+ <div class="lockup" aria-hidden="true">
+  <div class="bars"><i></i><i></i><i></i></div>
+  <div class="word"><b style="--n:0">W</b><b style="--n:1">A</b><b style="--n:2">F</b><b style="--n:3">A</b></div>
+  <div class="signature">Print &amp; Document Services</div>
+ </div>
+ <div class="scene" style="--delay:1.63s;--glow:#036cb785">
+  <div class="art"><i class="sheet copy"></i><i class="sheet copy"></i><i class="laser"></i></div>
+  <h2>Xerox</h2>
+ </div>
+ <div class="scene" style="--delay:2.56s;--glow:#a821ae75">
+  <div class="art"><i class="paper-in"></i><i class="machine"></i><i class="print"></i></div>
+  <h2>Printouts</h2><p>B&amp;W or colour</p>
+ </div>
+ <div class="scene" style="--delay:3.49s;--glow:#02807f87">
+  <div class="art"><i class="idcard"></i><i class="film"></i></div>
+  <h2>Lamination</h2>
+ </div>
+ <div class="scene final-scene" style="--delay:4.42s;--glow:#214fe895">
+  <div class="art"><div class="receipt" id="introEstimate"></div></div>
+  <h2>Calculate your total</h2>
+ </div>
+ <div class="track"></div>
+ <button type="button">Skip intro &nbsp;→</button>
+</dialog>
+<script>
+(()=>{
+ const panel=document.getElementById('welcome');
+ const key='wafa:first-visit:'+location.pathname.replace(/index\.html$/i,'');
+ try{
+   if(localStorage.getItem(key)||!panel.showModal){panel.remove();return}
+   localStorage.setItem(key,'seen');
+ }catch{ panel.remove();return }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduced.matches){panel.remove();return}
+ panel.showModal();document.documentElement.classList.add("intro-playing");
+ function example(){
+   const box=document.getElementById('introEstimate');
+   if(!box||!window.WAFA||typeof priceFor!=="function")return;
+   const all=window.WAFA.categories.flatMap(c=>c.services);
+   let sum=0;
+   function row(name,value){
+     const line=document.createElement("div"),amount=document.createElement("b");
+     line.style.setProperty("--at",Math.max(0,4480+box.childElementCount*105-(performance.now()-started))+"ms");
+     amount.textContent="₹"+value;
+     line.append(name,amount);box.append(line);
+   }
+   for(const [id,n,label] of [["x-single",2,"2 Xerox copies"],["c-single",1,"Colour print"],["l-a4",1,"A4 lamination"]]){
+     const service=all.find(s=>s.id===id);
+     if(service){const amount=priceFor(service,n);sum+=amount;row(label,amount)}
+   }
+   row("Total",sum);
+ }
+ const started=performance.now();
+ document.addEventListener("DOMContentLoaded",example,{once:true});
+ let frame,done=false;
+ const timer=setTimeout(()=>finish(false),6100);
+ function finish(fast){
+   if(done)return;
+   done=true;clearTimeout(timer);cancelAnimationFrame(frame);
+   window.removeEventListener('resize',fit);
+   function clear(){document.documentElement.classList.remove("intro-playing");if(panel.open)panel.close();panel.remove()}
+   if(fast||!panel.animate){clear();return}
+   panel.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards',easing:'ease-out'}).finished.then(clear,clear);
+ }
+ panel.querySelector('button').onclick=()=>finish(true);
+ panel.oncancel=()=>finish(true);
+ window.addEventListener('pagehide',()=>finish(true),{once:true});
+ const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ let w,h;
+ function fit(){
+   const scale=Math.min(devicePixelRatio||1,1.6);
+   w=panel.clientWidth;h=panel.clientHeight;
+   canvas.width=w*scale;canvas.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0);
+ }
+ fit();window.addEventListener('resize',fit);
+ const start=performance.now();
+ // Two flowing bands of fine lines in process ink colours.
+ function paint(now){
+   if(done)return;
+   const t=(now-start)/1000;
+   ctx.clearRect(0,0,w,h);
+   const spread=1-Math.pow(1-Math.min(1,t/.88),3);
+   ctx.globalCompositeOperation='lighter';
+   for(const side of [-1,1]){
+     const ink=ctx.createLinearGradient(0,0,w,0);
+     ink.addColorStop(0,side<0?'#1458ff':'#ff3564');
+     ink.addColorStop(.38,side<0?'#25dfff':'#ff77ae');
+     ink.addColorStop(.72,'#865cff');
+     ink.addColorStop(1,side<0?'#fb479c':'#1cbcff');
+     ctx.strokeStyle=ink;
+     for(let j=0;j<44;j++){
+       const f=j/43,phase=side*t*.64+f*2.7;
+       const y=h*(.5+side*(.325*spread+.045*Math.sin(phase)));
+       const a=h*(.05+.13*spread);
+       ctx.globalAlpha=.12+.4*Math.pow(f,5);
+       ctx.lineWidth=.65+f*.65;
+       ctx.beginPath();ctx.moveTo(-2,y+a*Math.sin(phase));
+       ctx.bezierCurveTo(w*.33,y+a*Math.cos(phase+.9),w*.62,y-a*Math.sin(phase+.4),w+2,y+a*Math.cos(phase));
+       ctx.stroke();
+     }
+   }
+   frame=requestAnimationFrame(paint);
+ }
+ frame=requestAnimationFrame(paint);
+})();
+</script>
+
 <header class="topbar"><div class="top-inner">
 <a class="brand" href="#top" aria-label="Home"><span class="brand-mark"><i></i><i></i><i></i></span><span><b data-shop>WAFA</b><small>PRINT & DOCUMENT SERVICES</small></span></a>
 <div class="top-actions"><button id="theme" class="icon-btn" type="button" aria-label="Switch theme" title="Switch theme">☾</button><button id="kiosk" class="icon-btn kiosk" type="button" aria-label="Fullscreen price chart" title="Fullscreen price chart">⛶</button><button class="bill-link" id="top-bill" type="button" aria-controls="calculator">Calculator <span id="bill-count">0</span></button></div>
 </div></header>
 <main id="top" class="shell">
-<section class="hero"><div class="hero-text"><h1>Service <span>prices</span></h1><p class="hero-copy">Choose a service to see your total.</p></div>
+<section class="hero"><div class="hero-text"><div class="hero-kicker"><span></span> WAFA / PRINT STUDIO</div><h1>Service <span>prices.</span></h1><p class="hero-copy">Explore services. Add what you need. See your total instantly.</p></div>
 <div class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>
 <div class="section-title" id="services"><div class="searchbox"><span class="lens" aria-hidden="true"></span><input id="search" type="search" placeholder="Search services" aria-label="Search services"></div></div>
+<div class="quick"><button id="sizeOpen"><span aria-hidden="true">▱</span>Compare sizes</button></div>
 <nav class="filters" id="filters" aria-label="Service categories"></nav>
 <div class="workspace"><section id="catalog" class="catalog" aria-label="Service prices"></section>
 <aside id="calculator" class="calculator" aria-label="Bill calculator">
@@ -26,7 +194,7 @@
 <div id="cart" class="cart" aria-live="polite"></div>
 <div class="totals"><div class="sum-row"><span>Subtotal</span><strong id="subtotal">₹0</strong></div>
 <div class="discount-row"><label for="discount">Manual discount (₹)</label><input id="discount" type="number" value="0" min="0" step="1" inputmode="numeric"></div><p class="hint" id="discount-note">Apply only if approved by the shop.</p>
-<div class="total-row"><span>Estimated total</span><strong id="total" aria-live="polite">₹0</strong></div><button type="button" class="primary" id="print" disabled>Print estimate <span>↗</span></button><p class="hint centered">Final amount confirmed at the counter.</p></div>
+<div class="total-row"><span>Estimated total</span><strong id="total" aria-live="polite">₹0</strong></div><button type="button" class="primary" id="print" disabled>Download bill (PDF) <span>↓</span></button><p class="hint centered">Final amount confirmed at the counter.</p></div>
 </aside></div>
 <footer><strong data-shop>WAFA</strong><span>Print & document services · All prices in Indian rupees.</span><a href="#top">Back to top ↑</a></footer>
 </main>
@@ -36,4 +204,8 @@
 <button type="button" id="open-bill" class="dock-bill" aria-controls="calculator" aria-expanded="false"><span class="dock-label">View bill <small id="dock-count">0 items</small></span><span id="dock-total" class="dock-total">₹0</span><span class="dock-arrow" aria-hidden="true">›</span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
+<dialog id="picture"><button id="dismiss" aria-label="Close preview">×</button><div id="drawing"></div><h2 id="caption"></h2><p id="description"></p></dialog>
+<dialog class="tool" id="sizes" aria-labelledby="sizeTitle"><button data-close-tool aria-label="Close comparison">×</button>
+<h2 id="sizeTitle">Compare lamination sizes</h2><p>Shapes share one scale. Card, medium and jumbo sizes are illustrative. Confirm the fit at the counter.</p>
+<div id="formats"></div><button id="sizeAdd" class="primary">Choose a size</button></dialog>
 </body></html>

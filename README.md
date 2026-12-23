@@ -29,3 +29,14 @@ The same website adapts automatically to portrait phones, tablets and larger scr
 
 ## Live document pricing
 Each new original gets a separate line. The next-copy charge is the difference between two consecutive totals. The first four additions are ₹3, ₹2, ₹1 and ₹2. The minus button removes a line at zero. The chart and bill share the same cart. Edit billing.js for calculation rules and the Live service controls section of style.css for the document buttons.
+
+## Illustrated edition
+Upload all the files in this archive to the repository root, including illustrations.js and estimate.js. Preview buttons open scalable diagrams. These are illustrative, not manufacturing templates. The PDF is a single variable-height estimate in INR, designed for screen reading. Use English service names with the built-in PDF fonts.
+
+## WAFA Studio release
+Extract the ZIP. Upload the contents together at the root of your GitHub Pages repository, including tools.js. No build, login, service worker or installation is needed. Open index.html or use the separate preview file.
+
+- After adding a service, tap its quantity in the chart or the bill. Enter 1 to 999999. Each Xerox original has its own editable quantity.
+- Edit sizes in tools.js. Card, tall card, medium and jumbo silhouettes are examples. Confirm pouch measurements before using them for precise comparisons.
+- Receipts are estimates in INR with India time and a locally generated reference, not payment confirmations. No sales data is sent to a server.
+- Run node test.cjs and node verify.cjs with Node 22+ to check the default catalogue and examples. Update expected example amounts if prices change.
