@@ -1,6 +1,6 @@
 // Edit this file to change prices and add services.
 window.WAFA = {
-  shop: "WAFA",
+  shop: "XCELLENT",
   categories: [
     {id:"xerox", short:"Xerox", name:"Xerox", sub:"Document photocopying", mark:"▤", color:"blue", services:[
       {id:"x-single",name:"Single-sided Xerox",detail:"Plain documents, PAN cards and other one-sided originals.",unit:"copy", tiers:[[1,3],[2,5]],bulk:2},
