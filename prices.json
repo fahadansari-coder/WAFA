@@ -1,0 +1,42 @@
+{
+  "shop": "WAFA",
+  "updated": "2026-12-29",
+  "currency": "INR",
+  "categories": [
+    {
+      "name": "Xerox",
+      "items": [
+        { "name": "Xerox B&W A4", "price": null, "unit": "per page" },
+        { "name": "Xerox colour A4", "price": null, "unit": "per page" },
+        { "name": "Xerox A3", "price": null, "unit": "per page" }
+      ]
+    },
+    {
+      "name": "Printouts",
+      "items": [
+        { "name": "B&W printout A4", "price": null, "unit": "per page" },
+        { "name": "Colour printout A4", "price": null, "unit": "per page" }
+      ]
+    },
+    {
+      "name": "Lamination",
+      "items": [
+        { "name": "Lamination card size", "price": null, "unit": "per card" },
+        { "name": "Lamination medium", "price": null, "unit": "per sheet" },
+        { "name": "Lamination jumbo", "price": null, "unit": "per sheet" }
+      ]
+    },
+    {
+      "name": "Passport photos",
+      "items": [
+        { "name": "Passport photo set", "price": null, "unit": "per set" }
+      ]
+    },
+    {
+      "name": "Custom printing",
+      "items": [
+        { "name": "Custom printing", "price": null, "unit": "quoted at the counter" }
+      ]
+    }
+  ]
+}

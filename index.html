@@ -613,6 +613,11 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
 .order .tier-tip[hidden]{display:none!important}
 </style>
 
+<link rel="stylesheet" href="intro/wafa-intro.css">
+<script>
+  document.documentElement.classList.add('wafa-intro-on');
+  setTimeout(function () { document.documentElement.classList.remove('wafa-intro-on'); }, 6000);
+</script>
 </head>
 <body>
 <!-- First visit only. Keep this key stable across future releases. -->
@@ -1316,4 +1321,5 @@ $("formats").onclick=e=>{
   $("sizeAdd").disabled=false;$("sizeAdd").textContent="Add "+s.name+" · "+money(priceFor(s,1));
   $("sizeAdd").onclick=()=>{$("sizes").close();addService(s.id)};
 };
-</script></body></html>
+</script><script src="intro/wafa-intro.js" defer></script>
+</body></html>
